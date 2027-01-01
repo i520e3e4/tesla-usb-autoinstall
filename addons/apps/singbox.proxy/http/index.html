@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sing-Box 安全分流代理</title>
+<script src="./appstore-bridge.js"></script>
+<script src="./qrcode.js"></script>
+<style>
+  :root {
+    --bg: #0b101b;
+    --card: #131b2e;
+    --card2: #0f1626;
+    --border: #25324e;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #3b82f6;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 18px 20px 32px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    user-select: none;
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .title-wrap h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .title-wrap .sub {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .actions { display: flex; gap: 10px; align-items: center; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    background: #1e293b;
+    border: 1px solid var(--border);
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #64748b; }
+  .dot.on { background: var(--green); box-shadow: 0 0 10px rgba(16,185,129,0.7); }
+  .btn {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    background: #1e293b;
+    cursor: pointer;
+    transition: transform 0.08s ease, background 0.15s ease;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn.primary { background: #2563eb; border-color: #3b82f6; }
+  .btn.green { background: #059669; border-color: #10b981; }
+  .btn.danger { background: #991b1b; border-color: #dc2626; }
+  .btn.sm { padding: 7px 12px; font-size: 13px; border-radius: 9px; }
+
+  .safety-banner {
+    background: linear-gradient(90deg, rgba(6,78,59,0.55), rgba(15,23,42,0.85));
+    border: 1px solid #166534;
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: #a7f3d0;
+    line-height: 1.55;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .mode-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mode-card {
+    background: var(--card2);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    cursor: pointer;
+  }
+  .mode-card.active {
+    border-color: var(--green);
+    background: rgba(16,185,129,0.1);
+  }
+  .mode-card .m-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .mode-card .m-desc { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+  .qr-panel {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-top: 10px;
+  }
+  .qr-svg {
+    background: #fff;
+    padding: 8px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+  .qr-svg svg { width: 152px; height: 152px; display: block; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .qr-url {
+    font-size: 12px;
+    color: #93c5fd;
+    word-break: break-all;
+    margin: 6px 0;
+    user-select: text;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 92px;
+    border-radius: 10px;
+    border: 1px solid #334155;
+    background: #080d17;
+    color: var(--text);
+    padding: 10px;
+    font-size: 13px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    user-select: text;
+  }
+  .node-list {
+    max-height: 280px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .node-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 12px;
+    cursor: pointer;
+  }
+  .node-item.active {
+    border-color: var(--accent);
+    background: rgba(59,130,246,0.14);
+  }
+  .node-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    background: #1e3a5f;
+    color: #93c5fd;
+    margin-right: 6px;
+  }
+  .toast {
+    margin-bottom: 14px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    display: none;
+  }
+  .toast.show { display: block; }
+  .toast.ok { background: #052e16; border: 1px solid #166534; color: #86efac; }
+  .toast.err { background: #450a0a; border: 1px solid #dc2626; color: #fca5a5; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  .small-muted { font-size: 12px; color: var(--muted); line-height: 1.5; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="title-wrap">
+      <h1>Sing-Box 安全分流代理</h1>
+      <div class="sub" id="subInfo">正在读取车机运行状态...</div>
+    </div>
+    <div class="actions">
+      <div class="pill"><span class="dot" id="runDot"></span><span id="runText">检测中</span></div>
+      <button class="btn green" id="toggleBtn" onclick="toggleProxy()">启动代理</button>
+      <button class="btn" onclick="testMuse()">测试 Muse 连通性</button>
+      <button class="btn" onclick="refreshStatus()">刷新</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="safety-banner">
+    <b>原车零干扰安全锁已内置：</b>
+    ① 绝不创建全局 TUN、绝不修改系统 DNS（<code>/etc/resolv.conf</code>）；
+    ② 默认策略强制 <b>final = direct</b>（仅命中下方白名单域名才走代理）；
+    ③ 所有私有/车内网段与 <b>tesla.com / tesla.cn / teslamotors.com / cn</b> 域名硬编码强制直连，任何订阅或配置都无法覆盖；
+    ④ 守护进程带死手保险丝，异常停止时毫秒级清除所有临时规则。
+  </div>
+
+  <div class="grid">
+    <div>
+      <!-- Split-tunnel Mode -->
+      <div class="card">
+        <h2>分流工作模式</h2>
+        <div class="mode-group">
+          <div class="mode-card" id="modeLocal" onclick="setMode('local_only')">
+            <div class="m-title">1. 纯本地端口模式（推荐 · 默认）</div>
+            <div class="m-desc">仅监听 <code>127.0.0.1:7890</code>，<b>零 iptables / 零路由改动</b>。Meta Muse 应用启动时自动挂接，原车系统物理隔绝。</div>
+          </div>
+          <div class="mode-card" id="modeChromium" onclick="setMode('chromium_whitelist')">
+            <div class="m-title">2. Chromium 白名单分流（可选）</div>
+            <div class="m-desc">仅重定向已验证的非 root Chromium UID 的 TCP 80/443，SNI 嗅探命中白名单才代理；无非 root UID 时自动安全回退模式 1。</div>
+          </div>
+        </div>
+        <div class="small-muted" id="fwHint" style="margin-top:8px;"></div>
+      </div>
+
+      <!-- LAN QR Import -->
+      <div class="card">
+        <h2>
+          <span>方式 A · 手机扫码传配置（推荐）</span>
+          <span>
+            <button class="btn primary sm" id="lanStartBtn" onclick="startLan()">开启扫码导入</button>
+            <button class="btn sm" id="lanStopBtn" onclick="stopLan()" style="display:none;">关闭扫码服务</button>
+          </span>
+        </h2>
+        <div class="small-muted">
+          让手机与车机连在同一个 Wi-Fi 或热点下，点击「开启扫码导入」，用手机扫描二维码即可在手机上粘贴订阅链接、节点或编辑白名单（10 分钟无操作自动关闭）。
+        </div>
+        <div class="qr-panel" id="qrPanel" style="display:none;">
+          <div class="qr-svg" id="qrSvg"></div>
+          <div>
+            <div style="font-size:14px;font-weight:700;">手机扫码打开配置导入页</div>
+            <div class="qr-url mono" id="qrUrl"></div>
+            <div class="small-muted">上传完成后车机界面会自动刷新节点列表。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Manual Paste on Car Screen -->
+      <div class="card">
+        <h2>车屏手动粘贴节点 / 订阅 / JSON</h2>
+        <textarea id="pasteInput" placeholder="支持粘贴：&#10;• 订阅链接 https://...&#10;• 节点链接 vless:// / vmess:// / trojan:// / ss:// / hysteria2://&#10;• sing-box JSON（安全锁仅提取 outbounds，丢弃外部路由）"></textarea>
+        <div class="row">
+          <label class="small-muted"><input type="checkbox" id="replaceChk"> 替换现有节点</label>
+          <button class="btn primary sm" onclick="importManual()">导入并校验</button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <!-- Nodes List -->
+      <div class="card">
+        <h2>
+          <span>代理节点列表 (<span id="nodeCount">0</span>)</span>
+          <button class="btn danger sm" onclick="clearNodes()">清空节点</button>
+        </h2>
+        <div class="node-list" id="nodeList">
+          <div class="small-muted">尚未导入节点，请先使用左侧「手机扫码导入」或手动粘贴。</div>
+        </div>
+      </div>
+
+      <!-- Whitelist Editor -->
+      <div class="card">
+        <h2>
+          <span>严格代理白名单域名 (<span id="wlCount">0</span>)</span>
+          <button class="btn sm" onclick="resetWhitelist()">恢复 Muse 默认</button>
+        </h2>
+        <div class="small-muted" style="margin-bottom:8px;">
+          仅此处列出的域名后缀走代理，其它所有网站与原车服务均直连（Tesla 官方域名与 .cn 会自动被强制过滤保护）。
+        </div>
+        <textarea id="wlInput" style="min-height:175px;"></textarea>
+        <div class="row">
+          <button class="btn primary sm" onclick="saveWhitelist()">保存白名单</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+let lastQrUrl = '';
+let pollTimer = null;
+
+function showToast(msg, isErr) {
+  const el = document.getElementById('toast');
+  if (!msg) { el.className = 'toast'; return; }
+  el.textContent = msg;
+  el.className = 'toast show ' + (isErr ? 'err' : 'ok');
+}
+
+function toB64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  bytes.forEach(b => { bin += String.fromCharCode(b); });
+  return btoa(bin);
+}
+
+async function execHelper(argStr) {
+  if (!window.TeslaAppStoreBridge || typeof window.TeslaAppStoreBridge.execHost !== 'function') {
+    throw new Error('未检测到 PlaidBox L4 Host Bridge，请在 PlaidBox 中授予本应用 L4 权限');
+  }
+  const res = await window.TeslaAppStoreBridge.execHost(null, argStr);
+  const raw = (res && (res.stdout || res.output || res.result || '')) || '';
+  if (typeof res === 'object' && res.ok === false && !raw) {
+    throw new Error(res.stderr || res.error || res.message || '执行失败');
+  }
+  try {
+    return JSON.parse(raw.trim().split('\n').pop());
+  } catch (_) {
+    if (res && typeof res === 'object' && 'ok' in res) return res;
+    throw new Error(raw || (res && res.stderr) || '返回解析失败');
+  }
+}
+
+function renderState(st) {
+  if (!st) return;
+  const running = !!st.running;
+  document.getElementById('runDot').className = 'dot' + (running ? ' on' : '');
+  document.getElementById('runText').textContent = running ? '安全分流运行中' : '已暂停（原车直连）';
+  const btn = document.getElementById('toggleBtn');
+  btn.textContent = running ? '暂停代理' : '启动代理';
+  btn.className = 'btn ' + (running ? 'danger' : 'green');
+
+  const ver = st.singbox_version || '-';
+  const activeName = st.active_node_name || '未选节点';
+  document.getElementById('subInfo').textContent =
+    `sing-box ${ver} · 本地端口 127.0.0.1:${st.mixed_port || 7890} · 当前节点：${activeName}`;
+
+  const mode = st.mode || 'local_only';
+  document.getElementById('modeLocal').className = 'mode-card' + (mode === 'local_only' ? ' active' : '');
+  document.getElementById('modeChromium').className = 'mode-card' + (mode === 'chromium_whitelist' ? ' active' : '');
+  const uids = st.chromium_uids || '';
+  document.getElementById('fwHint').textContent =
+    mode === 'chromium_whitelist'
+      ? (st.fw_active ? `当前状态：已启用仅 Chromium UID (${uids}) TCP 80/443 白名单分流` : `当前未挂接 iptables（检测到的非 root Chromium UID：${uids || '无，安全保持纯本地端口'}）`)
+      : '当前状态：零 iptables、零路由改动（仅监听 127.0.0.1:7890）';
+
+  // LAN QR
+  const lan = st.lan_drop || {};
+  const lanOn = !!st.lan_running && !!lan.url;
+  document.getElementById('lanStartBtn').style.display = lanOn ? 'none' : 'inline-block';
+  document.getElementById('lanStopBtn').style.display = lanOn ? 'inline-block' : 'none';
+  document.getElementById('qrPanel').style.display = lanOn ? 'flex' : 'none';
+  if (lanOn) {
+    document.getElementById('qrUrl').textContent = lan.url;
+    if (lan.url !== lastQrUrl && typeof window.qrcode === 'function') {
+      const qr = window.qrcode(0, 'M');
+      qr.addData(lan.url);
+      qr.make();
+      document.getElementById('qrSvg').innerHTML = qr.createSvgTag(4, 2);
+      lastQrUrl = lan.url;
+    }
+  } else {
+    lastQrUrl = '';
+  }
+
+  // Nodes
+  const nodes = Array.isArray(st.nodes) ? st.nodes : [];
+  document.getElementById('nodeCount').textContent = nodes.length;
+  const listEl = document.getElementById('nodeList');
+  if (!nodes.length) {
+    listEl.innerHTML = '<div class="small-muted">尚未导入节点，请先使用左侧「手机扫码导入」或手动粘贴。</div>';
+  } else {
+    listEl.innerHTML = nodes.map(n => {
+      const act = n.id === st.active_node_id;
+      const escName = escapeHtml(n.name || n.id);
+      const escSrv = escapeHtml((n.server || '') + ':' + (n.port || ''));
+      const escType = escapeHtml(n.type || '');
+      return `<div class="node-item ${act ? 'active' : ''}" onclick="selectNode('${n.id}')">
+        <div>
+          <div><span class="badge">${escType}</span><b>${escName}</b> ${act ? '<span style="color:#34d399;font-size:12px;">● 当前使用</span>' : ''}</div>
+          <div class="node-meta mono">${escSrv}</div>
+        </div>
+        <button class="btn sm" onclick="event.stopPropagation(); deleteNode('${n.id}')">删除</button>
+      </div>`;
+    }).join('');
+  }
+
+  // Whitelist (only update textarea if user isn't currently editing it)
+  const wl = Array.isArray(st.whitelist) ? st.whitelist : [];
+  document.getElementById('wlCount').textContent = wl.length;
+  const wlEl = document.getElementById('wlInput');
+  if (document.activeElement !== wlEl) {
+    wlEl.value = wl.join('\n');
+  }
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function refreshStatus(quiet) {
+  try {
+    const st = await execHelper('status');
+    renderState(st);
+    if (!quiet && st.message) showToast(st.message, st.ok === false);
+  } catch (e) {
+    if (!quiet) showToast(e.message, true);
+  }
+}
+
+async function toggleProxy() {
+  try {
+    const st = await execHelper('toggle');
+    renderState(st);
+    showToast(st.message || (st.running ? '已启动' : '已暂停'), st.ok === false);
+  } catch (e) {
+    showToast(e.message, true);
+  }
+}
+
+async function setMode(mode) {
+  try {
+    const st = await execHelper('set-mode ' + mode);
+    renderState(st);
+    showToast(st.message || '模式已更新', st.ok === false);
+  } catch (e) {
+    showToast(e.message, true);
+  }
+}
+
+async function startLan() {
+  try {
+    const st = await execHelper('lan-start');
+    renderState(st);
+    showToast(st.message || '扫码服务已开启', false);
+  } catch (e) {
+    showToast(e.message, true);
+  }
+}
+
+async function stopLan() {
+  try {
+    const st = await execHelper('lan-stop');
+    renderState(st);
+    showToast(st.message || '扫码服务已关闭', false);
+  } catch (e) {
+    showToast(e.message, true);
+  }
+}
+
+async function importManual() {
+  const txt = document.getElementById('pasteInput').value.trim();
+  if (!txt) { showToast('请先粘贴节点链接、订阅地址或 JSON', true); return; }
+  const payload = JSON.stringify({
+    text: txt,
+    replace: document.getElementById('replaceChk').checked
+  });
+  try {
+    showToast('正在解析并校验配置...', false);
+    const st = await execHelper('import-b64 ' + toB64(payload));
+    renderState(st);
+    if (st.ok !== false) document.getElementById('pasteInput').value = '';
+    showToast(st.message || '导入完成', st.ok === false);
+  } catch (e) {
+    showToast(e.message, true);
+  }
+}
+
+async function selectNode(id) {
+  try {
+    const st = await execHelper('select-node ' + id);
+    renderState(st);
+    showToast(st.message || '节点已切换', st.ok === false);
+  } catch (e) {
+    showToast(e.message, true);
+  }
+}
+
+async function deleteNode(id) {
+  try {
+    const st = await execHelper('delete-node ' + id);
+    renderState(st);
+    showToast(st.message || '节点已删除', false);
+  } catch (e) {
+    showToast(e.message, true);
+  }
+}
+
+async function clearNodes() {
+  if (!confirm('确认清空全部已导入的代理节点吗？')) return;
+  try {
+    const st = await execHelper('clear-nodes');
+    renderState(st);
+    showToast(st.message || '已清空', false);
+  } catch (e) {
+    showToast(e.message, true);
+  }
+}
+
+async function saveWhitelist() {
+  const txt = document.getElementById('wlInput').value;
+  try {
+    const st = await execHelper('whitelist-b64 ' + toB64(txt));
+    renderState(st);
+    showToast(st.message || '白名单已保存', st.ok === false);
+  } catch (e) {
+    showToast(e.message, true);
+  }
+}
+
+async function resetWhitelist() {
+  try {
+    const st = await execHelper('reset-whitelist');
+    renderState(st);
+    showToast(st.message || '已恢复默认白名单', false);
+  } catch (e) {
+    showToast(e.message, true);
+  }
+}
+
+async function testMuse() {
+  try {
+    showToast('正在通过 127.0.0.1:7890 测试 https://muse.ai ...', false);
+    const res = await execHelper('test-proxy https://muse.ai');
+    showToast(res.message || (res.ok ? '连通正常' : '连通失败'), res.ok === false);
+  } catch (e) {
+    showToast(e.message, true);
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  refreshStatus(true);
+  pollTimer = setInterval(() => refreshStatus(true), 4000);
+});
+</script>
+</body>
+</html>

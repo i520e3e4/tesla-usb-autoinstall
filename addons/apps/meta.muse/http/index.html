@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meta Muse AI</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 20% 20%, #1e1b4b 0%, #0b101b 55%, #070b14 100%);
+    color: #f8fafc;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .card {
+    max-width: 560px;
+    width: 100%;
+    background: rgba(19, 27, 46, 0.92);
+    border: 1px solid #2b3a5b;
+    border-radius: 20px;
+    padding: 28px 26px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  }
+  .logo {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 14px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #6366f1, #ec4899);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+  h1 { margin: 0 0 8px; font-size: 24px; }
+  p { margin: 0 0 18px; color: #94a3b8; font-size: 14px; line-height: 1.6; }
+  .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #fff;
+    padding: 12px 22px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .btn.primary {
+    background: linear-gradient(135deg, #4f46e5, #db2777);
+    border-color: transparent;
+  }
+  .tip {
+    margin-top: 18px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #0f172a;
+    border: 1px solid #24324d;
+    font-size: 12px;
+    color: #cbd5e1;
+    line-height: 1.6;
+    text-align: left;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">M</div>
+    <h1>Meta Muse AI 助理</h1>
+    <p id="statusText">正在前往官方网页端 <b>https://muse.ai</b>（支持云端电脑 Muse Secure VM）…</p>
+    <div class="btns">
+      <a class="btn primary" href="https://muse.ai">立即进入 Muse</a>
+      <button class="btn" onclick="cancelJump()">停留在此页</button>
+    </div>
+    <div class="tip">
+      <b>使用提示：</b><br>
+      1. 如国内网络无法直连，请先在底栏或顶栏快捷开关中打开 <b>SingBox 安全分流代理</b>（已默认预置 <code>muse.ai</code> 及 Meta 登录白名单，不影响原车网络），再重新打开本应用。<br>
+      2. 已开启持久化登录态，首次使用 Meta / Facebook 账号登录后下次无需重复登录。<br>
+      3. 文字对话与云端电脑操作可直接进行；如车机 Chromium 沙箱限制麦克风权限，可配合手机端同账号同步使用。
+    </div>
+  </div>
+<script>
+  let timer = setTimeout(() => {
+    window.location.replace('https://muse.ai');
+  }, 650);
+  function cancelJump() {
+    clearTimeout(timer);
+    document.getElementById('statusText').textContent = '已取消自动跳转，准备好网络代理后点击下方按钮进入。';
+  }
+</script>
+</body>
+</html>

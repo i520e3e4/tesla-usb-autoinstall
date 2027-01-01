@@ -1,0 +1,44 @@
+{
+    "meta.muse": {
+        "title": "Muse",
+        "url": "http://127.0.0.1:49508/",
+        "platforms": [
+            "ice",
+            "infoz",
+            "krk2e"
+        ],
+        "useBrowserDeepLink": false,
+        "allowedUrls": [
+            "^http[s]*://localhost:49508/.*",
+            "^http[s]*://127\\.0\\.0\\.1:49508/.*",
+            "^http[s]*://localhost:29941/.*",
+            "^http[s]*://127\\.0\\.0\\.1:29941/.*",
+            "^https://([a-zA-Z0-9-]+\\.)*muse\\.ai(/.*)?$",
+            "^https://([a-zA-Z0-9-]+\\.)*meta\\.com(/.*)?$",
+            "^https://([a-zA-Z0-9-]+\\.)*meta\\.ai(/.*)?$",
+            "^https://([a-zA-Z0-9-]+\\.)*facebook\\.com(/.*)?$",
+            "^https://([a-zA-Z0-9-]+\\.)*fbcdn\\.net(/.*)?$",
+            "^https://([a-zA-Z0-9-]+\\.)*fbsbx\\.com(/.*)?$",
+            "^https://([a-zA-Z0-9-]+\\.)*facebook\\.net(/.*)?$",
+            "^https://([a-zA-Z0-9-]+\\.)*instagram\\.com(/.*)?$",
+            "^https://([a-zA-Z0-9-]+\\.)*cdninstagram\\.com(/.*)?$"
+        ],
+        "showLoading": true,
+        "iconImage": "./icon.png",
+        "buttonImage": "",
+        "showInLauncher": true,
+        "appIconIsVisibleExpression": "{true}",
+        "allowInDrive": false,
+        "canMaximizeAppWindow": true,
+        "showAppWindowTopBar": true,
+        "appWindowDefaultOpensToMaximized": true,
+        "appWindowDefaultOpensToWindowed": false,
+        "isBackgroundMainlyDark": true,
+        "appWindowBackgroundColorDefinition": "#0b101b #0b101b #0b101b",
+        "verticalOffsetForTopAppWindowBar": 60,
+        "allowedWithBaseConnectivity": true,
+        "zoom": {
+            "default": 0.0
+        }
+    }
+}

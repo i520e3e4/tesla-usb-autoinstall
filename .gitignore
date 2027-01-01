@@ -2,3 +2,7 @@
 __pycache__/
 *.pyc
 backups/
+addons/dist/
+addons/.cache/
+addons/apps/singbox.proxy/bin/
+
