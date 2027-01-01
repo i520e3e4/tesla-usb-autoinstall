@@ -1,0 +1,55 @@
+{
+  "schema": "tesla-tpkg/v2",
+  "app_id": "meta.muse",
+  "name": "Meta Muse AI 助理",
+  "launcher_title_ascii": "Muse",
+  "summary": "Meta 官方个人 AI Agent（Muse）车机端入口：支持自由对话与操控专属云端电脑（Muse Secure VM），保留持久化登录态，并自动联动 Sing-Box 本地安全分流代理（未开启代理时自动直连，零侵入原车）。",
+  "category": "ai",
+  "type": "webapp",
+  "surfaces": [
+    "dock"
+  ],
+  "version": "1.0.0",
+  "glyph": "MU",
+  "color": "linear-gradient(135deg,#6366f1,#ec4899)",
+  "permission_level": "L2",
+  "permissions": [
+    "net.internet",
+    "vehicle.bridge_9010"
+  ],
+  "runtime": {
+    "allow_in_drive": false,
+    "network_mode": "internet",
+    "allowed_domains": [
+      "muse.ai",
+      "meta.com",
+      "meta.ai",
+      "facebook.com",
+      "fbcdn.net",
+      "fbsbx.com",
+      "instagram.com"
+    ],
+    "cgroup_memory_mb": 512
+  },
+  "compatibility": {
+    "platforms": [
+      "infoz",
+      "ice"
+    ],
+    "fw_min": "2024.14",
+    "fw_max": "",
+    "min_chromium": 110,
+    "vehicles": [
+      "3",
+      "y",
+      "s",
+      "x",
+      "ct"
+    ],
+    "orientations": [
+      "landscape",
+      "portrait"
+    ]
+  },
+  "changelog": "v1.0.0 首个车机版 Meta Muse 入口：持久化登录态、完整放行 Meta/Facebook OAuth 登录链、自动挂接 Sing-Box 127.0.0.1:7890 安全代理。"
+}

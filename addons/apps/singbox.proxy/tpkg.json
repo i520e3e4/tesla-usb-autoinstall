@@ -1,0 +1,62 @@
+{
+  "schema": "tesla-tpkg/v2",
+  "app_id": "singbox.proxy",
+  "name": "Sing-Box 安全分流代理",
+  "launcher_title_ascii": "SingBox",
+  "summary": "特斯拉车机零侵入严格白名单分流代理：内置官方纯静态 sing-box 内核 + 手机扫码传配置，默认仅本地端口代理、final=direct 策略，硬编码强制直连车内私有网段与全部特斯拉官方域名，确保绝不影响原车通信。",
+  "category": "tools",
+  "type": "webapp",
+  "surfaces": [
+    "dock",
+    "statusbar",
+    "switch"
+  ],
+  "switch_meta": {
+    "title": "Sing-Box 安全分流",
+    "subtitle_on": "严格白名单代理运行中（原车直连）",
+    "subtitle_off": "已暂停（全部直连）",
+    "default_enabled": false
+  },
+  "version": "1.0.0",
+  "glyph": "SB",
+  "color": "linear-gradient(135deg,#0f766e,#2563eb)",
+  "permission_level": "L4",
+  "permissions": [
+    "net.internet",
+    "vehicle.bridge_9010",
+    "vehicle.dv_read",
+    "fs.usb_media",
+    "fs.persistent_rw",
+    "host.root_exec",
+    "host.companion_service",
+    "drive.allow_in_drive"
+  ],
+  "runtime": {
+    "allow_in_drive": true,
+    "network_mode": "internet",
+    "allowed_domains": [],
+    "cgroup_memory_mb": 384
+  },
+  "compatibility": {
+    "platforms": [
+      "infoz",
+      "ice"
+    ],
+    "fw_min": "2024.14",
+    "fw_max": "",
+    "min_chromium": 110,
+    "vehicles": [
+      "3",
+      "y",
+      "s",
+      "x",
+      "ct"
+    ],
+    "orientations": [
+      "landscape",
+      "portrait"
+    ],
+    "cpuid_dispatched_elf": true
+  },
+  "changelog": "v1.0.0 首个实车安全分流版本：支持手机扫码局域网导入配置、纯本地端口模式与可选 Chromium 白名单模式、S3 休眠恢复与死手保险丝防断网。"
+}

@@ -299,14 +299,20 @@ Tesla-USB-Maker-macOS/     ← macOS 用这个
 .
 ├── README.md                本说明
 ├── docs/images/             图文说明用图片（流程总览、界面截图、车机步骤、300.12 LVM 版）
-└── source/
-    ├── windows/             工具源码（make-usb.ps1 等，与压缩包内一致，仅供查看）
-    │   └── lvm/             300.12 LVM 栏的第三方说明与离线安装器（已本地化补丁）
-    └── macos/               工具源码（maker_app.py / helper.py / usb_core.py 等）
-        └── lvm/             同上
+├── source/
+│   ├── windows/             工具源码（make-usb.ps1 等，与压缩包内一致，仅供查看）
+│   │   └── lvm/             300.12 LVM 栏的第三方说明与离线安装器（已本地化补丁）
+│   └── macos/               工具源码（maker_app.py / helper.py / usb_core.py 等）
+│       └── lvm/             同上
+└── addons/                  自定义扩展应用包（Sing-Box 安全分流代理 & Meta Muse AI）
+    ├── build_addons.py      一键编译打包 .tpkg.tar.gz 并集成到制作工具目录
+    ├── singbox-ctl-src/     零依赖 Go 辅助引擎（手机扫码传配置、安全白名单规则生成）
+    └── apps/                PlaidBox v2 应用源码（singbox.proxy / meta.muse）
 ```
 
 > 安装包与离线负载（约 347MB：`payload/`、`lvm/`、`n2_payload.bin`、`payload_manifest.json`）体积较大，放在 **Releases** 的 `Tesla-USB-Maker.zip` 附件里；克隆本仓库不需要这些文件。
+>
+> **自定义扩展说明**：如需一并离线安装 **Sing-Box 严格白名单分流代理** 与 **Meta Muse AI**，详见 [addons/README.md](addons/README.md)。
 
 ---
 
